@@ -1,0 +1,9 @@
+<Bindings>
+	<Binding name="CONSUMABLESMANAGER_TOGGLE" header="CONSUMABLESMANAGER" category="ADDONS">ConsumablesManager_Toggle()</Binding>
+	<Binding name="CLICK ConsumablesManagerSlot_c1:LeftButton" category="ADDONS"/>
+	<Binding name="CLICK ConsumablesManagerSlot_c2:LeftButton" category="ADDONS"/>
+	<Binding name="CLICK ConsumablesManagerSlot_c3:LeftButton" category="ADDONS"/>
+	<Binding name="CLICK ConsumablesManagerSlot_c4:LeftButton" category="ADDONS"/>
+	<Binding name="CLICK ConsumablesManagerSlot_c5:LeftButton" category="ADDONS"/>
+	<Binding name="CLICK ConsumablesManagerSlot_c6:LeftButton" category="ADDONS"/>
+</Bindings>

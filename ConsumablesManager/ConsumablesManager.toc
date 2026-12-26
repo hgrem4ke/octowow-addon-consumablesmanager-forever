@@ -1,0 +1,29 @@
+## Interface: 16001
+## Title: Consumables Manager
+## Notes: Your elixirs, flasks, food and weapon buffs in sets that switch by where you are: what's up, what's running low, what's run out, and what to buy or take from the bank.
+## Author: Doug Mansell
+## Version: 1.4.1
+## OptionalDeps: Auctionator
+## SavedVariables: ConsumablesManagerDB, KitDockDB
+## SavedVariablesPerCharacter: ConsumablesManagerCharDB
+## IconTexture: Interface\AddOns\ConsumablesManager\media\kit_closed_64
+## Category: Inventory
+## X-Curse-Project-ID: 1797669
+## X-License: All Rights Reserved
+## AddonCompartmentFunc: ConsumablesManager_OnCompartmentClick
+
+Libs\KitCore\Libs\Libs.xml
+Data.lua
+Food.lua
+Weapon.lua
+Scrolls.lua
+Octo.lua
+Core.lua
+UI.lua
+Group.lua
+Sets.lua
+Prep.lua
+Toast.lua
+Libs\KitDock\KitDock.lua
+Libs\KitCore\KitCore.lua
+Kit.lua
