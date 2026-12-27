@@ -67,9 +67,19 @@ local function Snoozed(kit)
     return (kit.cdb.snoozeUntil or 0) > time()
 end
 
--- No reminders right now: snoozed, or resting with Mute reminders in
--- inns/cities on (Kit Core's setting, kit:Muted()). What's pinned stays out.
-local function Quiet(kit) return Snoozed(kit) or kit:Muted() end
+-- Reminders limited to dungeons and/or raids, and you're somewhere else.
+-- Neither box ticked: they show everywhere.
+local function Elsewhere(kit)
+    local dungeon, raid = kit.db.onlyDungeon, kit.db.onlyRaid
+    if not dungeon and not raid then return false end
+    local sit = B.Situation()
+    return not ((dungeon and sit == "dungeon") or (raid and sit == "raid"))
+end
+
+-- No reminders right now: snoozed, resting with Mute reminders in
+-- inns/cities on (Kit Core's setting, kit:Muted()), or outside the dungeons
+-- or raids they're limited to. What's pinned stays out.
+local function Quiet(kit) return Snoozed(kit) or kit:Muted() or Elsewhere(kit) end
 
 -- Just the minimap icon and the bars, no kit button.
 local function Minimap(kit) return kit.db.showAs == "minimap" end
@@ -463,7 +473,7 @@ for i = 1, MAX_PIPS do
             PipRing(kit, btn, x.st == "missing")
             Tint(btn, C[x.st] or C.ok)
             PipWipe(btn, x)
-            kit:SetGlow(btn, Empty(x) and (kit.open or not kit:Muted()), C.empty)
+            kit:SetGlow(btn, Empty(x) and (kit.open or not (kit:Muted() or Elsewhere(kit))), C.empty)
         end,
         Tooltip = EntryTooltip,
     }
@@ -533,7 +543,7 @@ for i = 1, MAX_COMBAT do
             U.SetIcon(btn, B.Icon(x.e), x.bags == 0)
             Tint(btn, nil)
             if btn.count then btn.count:SetText(x.bags) btn.count:Show() end
-            kit:SetGlow(btn, x.bags == 0 and (kit.open or not kit:Muted()), C.empty)
+            kit:SetGlow(btn, x.bags == 0 and (kit.open or not (kit:Muted() or Elsewhere(kit))), C.empty)
             local start, dur, enable = U.ItemCooldown(B.UseID(x.e))
             U.SetCooldown(btn.cooldown, start, dur, enable)
         end,
@@ -982,7 +992,8 @@ local function StatusLines(kit, Add)
     elseif #model.group > 0 then Add(("Group buffs: %d running low"):format(#model.group), C.low) end
     if #s.items == 0 then Add("This set tracks nothing yet: right-click, Sets.", GOLD) end
     if Snoozed(kit) then Add(("Reminders snoozed for %s."):format(B.FormatDur(kit.cdb.snoozeUntil - time())), GREY)
-    elseif kit:Muted() then Add("Reminders muted while you're in an inn or city.", GREY) end
+    elseif kit:Muted() then Add("Reminders muted while you're in an inn or city.", GREY)
+    elseif Elsewhere(kit) then Add("Reminders are off here (limited to dungeons or raids in the settings).", GREY) end
 end
 
 ns.kit = Core.NewKit({
@@ -1003,6 +1014,8 @@ ns.kit = Core.NewKit({
         showAs = "minimap", -- "minimap": just the icon and the bars; "button": the kit button (the start for earlier installs, above)
         potionBar = true,   -- the combat potions' bar (with just the icon)
         levelToast = true,  -- a notice when you level into new consumables
+        onlyDungeon = false, -- reminders only in dungeons (and raids, with onlyRaid; neither: everywhere)
+        onlyRaid = false,    -- reminders only in raids
     },
     dock = ns.Dock,
     minimapArt = ns.MEDIA .. "kit_closed_48",
@@ -1217,6 +1230,13 @@ ns.kit = Core.NewKit({
         local db = kit.db
         S.Header("Reminders")
         kit:MuteSetting(S)
+        local function WhereChanged() kit:PaintAll() kit:Refresh(false) end
+        S.Checkbox(db, "onlyDungeon", "Only show reminders in dungeons",
+            "Missing and running-low buffs (their buttons, count and glow) only show inside a dungeon. With the raids box ticked too: in dungeons and raids. With neither: everywhere.",
+            false, WhereChanged)
+        S.Checkbox(db, "onlyRaid", "Only show reminders in raids",
+            "Missing and running-low buffs (their buttons, count and glow) only show inside a raid. With the dungeons box ticked too: in dungeons and raids. With neither: everywhere.",
+            false, WhereChanged)
         S.Only(function() return not Minimap(kit) end)
         S.Checkbox(db, "pipsPinned", "Keep status pips out",
             "Every status pip and your combat potions stay out with the kit closed. Off: closed, the kit shows only the buttons for what's missing or running low. (The gold stud by the pips does the same.)",
